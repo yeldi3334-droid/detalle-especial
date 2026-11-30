@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Siempre elijo amarte</title>
+  <style>
+    :root {
+      --bg-lock-start: #d8c8de;
+      --bg-lock-end: #b79dc2;
+      --lock-pink: #f4a4c4;
+      --lock-pink-dark: #e284aa;
+      --lock-shackle: #cfd6e0;
+      --text-dark: #1f1b24;
+      --text-muted: #6e6577;
+      --accent-rose: #e63973;
+      --card-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #050508;
+      color: var(--text-dark);
+      user-select: none;
+    }
+
+    /* Botón de configuración */
+    .settings-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 50;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .settings-btn:hover {
+      transform: rotate(30deg) scale(1.05);
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .settings-btn.dark-mode-icon {
+      color: #f3e8ff;
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Vistas */
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      z-index: 1;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    /* ==================== VISTA 1: CANDADO ==================== */
+    #lockScreen {
+      background: radial-gradient(circle at 50% 20%, #e4d5ea 0%, var(--bg-lock-start) 48%, var(--bg-lock-end) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #lockScreen.unlocking {
+      opacity: 0;
+      transform: scale(1.06);
+    }
+
+    .lock-title {
+      font-size: clamp(1.9rem, 5vw, 2.7rem);
+      font-weight: 800;
+      color: #17141d;
+      letter-spacing: -0.02em;
+      margin-bottom: 26px;
+      text-shadow: 0 2px 12px rgba(255, 255, 255, 0.45);
+    }
+
+    .padlock-wrapper {
+      position: relative;
+      width: 230px;
+      height: 270px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .shackle {
+      width: 124px;
+      height: 112px;
+      border: 18px solid var(--lock-shackle);
+      border-bottom: none;
+      border-radius: 64px 64px 0 0;
+      position: relative;
+      top: 16px;
+      box-shadow:
+        inset 3px 3px 6px rgba(255, 255, 255, 0.8),
+        inset -3px 0 6px rgba(110, 120, 140, 0.35),
+        0 6px 14px rgba(60, 40, 80, 0.16);
+      transform-origin: right bottom;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 1;
+    }
+
+    .padlock-wrapper.unlocked .shackle {
+      transform: translate(22px, -24px) rotate(32deg);
+    }
+
+    .lock-body {
+      position: relative;
+      z-index: 2;
+      width: 214px;
+      height: 162px;
+      border-radius: 30px;
+      background: linear-gradient(145deg, #f9b8d2 0%, var(--lock-pink) 55%, var(--lock-pink-dark) 100%);
+      box-shadow:
+        0 18px 34px rgba(86, 46, 104, 0.28),
+        inset 0 2px 5px rgba(255, 255, 255, 0.65),
+        inset 0 -5px 10px rgba(182, 82, 124, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .keyhole-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(120, 44, 78, 0.32);
+      margin-bottom: 12px;
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .dials-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dial {
+      width: 54px;
+      height: 76px;
+      background: linear-gradient(180deg, #d8d8de 0%, #ffffff 18%, #ffffff 82%, #d2d2da 100%);
+      border-radius: 12px;
+      box-shadow:
+        0 5px 12px rgba(95, 35, 65, 0.22),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dial::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.08);
+      pointer-events: none;
+    }
+
+    .dial-btn {
+      width: 100%;
+      height: 18px;
+      border: none;
+      background: transparent;
+      color: #8f849a;
+      font-size: 0.65rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+
+    .dial-btn:hover {
+      color: var(--accent-rose);
+      transform: scale(1.15);
+    }
+
+    .dial-btn:active {
+      transform: scale(0.9);
+    }
+
+    .dial-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #1c1922;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      z-index: 2;
+      cursor: ns-resize;
+    }
+
+    .lock-status {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #2b2433;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .lock-status.unlocked-msg {
+      color: #b5174d;
+      font-weight: 700;
+      transform: scale(1.06);
+    }
+
+    .hint-link {
+      background: none;
+      border: none;
+      color: rgba(43, 36, 51, 0.65);
+      font-size: 0.85rem;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .hint-link:hover {
+      color: #17141d;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shake 0.38s ease;
+    }
+
+    /* ==================== VISTA 2: CORAZÓN DE PARTÍCULAS ==================== */
+    #heartScreen {
+      background: radial-gradient(circle at 50% 45%, #160914 0%, #07050a 70%, #030305 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #heartCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .letter-trigger-btn {
+      position: fixed;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 20px rgba(255, 77, 136, 0.22);
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .letter-trigger-btn:hover {
+      transform: translateX(-50%) translateY(-2px) scale(1.03);
+      background: rgba(255, 85, 140, 0.28);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 28px rgba(255, 85, 140, 0.4);
+    }
+
+    .letter-trigger-btn:active {
+      transform: translateX(-50%) scale(0.97);
+    }
+
+    /* ==================== VISTA 3: MODAL DE CARTA ==================== */
+    .letter-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(4, 3, 8, 0.68);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .letter-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      width: 100%;
+      max-width: 430px;
+      max-height: 86vh;
+      background: var(--card-bg);
+      border-radius: 26px;
+      padding: 26px 26px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(24px) scale(0.96);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-overlay.open .letter-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .close-letter-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #f3f1f6;
+      color: #5b5366;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .close-letter-btn:hover {
+      background: #e6e1ec;
+      color: #1c1824;
+    }
+
+    .letter-heading {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #181520;
+      margin-bottom: 12px;
+    }
+
+    .penguins-box {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 4px 0 14px;
+    }
+
+    .penguins-svg {
+      width: 148px;
+      height: 112px;
+      overflow: visible;
+    }
+
+    .floating-heart {
+      animation: floatHeart 2.2s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes floatHeart {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.08); }
+    }
+
+    .letter-body {
+      overflow-y: auto;
+      padding-right: 4px;
+      font-size: 0.96rem;
+      line-height: 1.62;
+      color: #26222e;
+      white-space: pre-line;
+      min-height: 150px;
+      max-height: 42vh;
+    }
+
+    .letter-body::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .letter-body::-webkit-scrollbar-thumb {
+      background: #dcd6e4;
+      border-radius: 999px;
+    }
+
+    .type-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: var(--accent-rose);
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blinkCursor 0.8s infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .letter-footer {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .close-pill-btn {
+      padding: 9px 22px;
+      border-radius: 999px;
+      border: none;
+      background: #ece9f0;
+      color: #25202d;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .close-pill-btn:hover {
+      background: #dfd9e6;
+      transform: translateY(-1px);
+    }
+
+    /* ==================== MODAL DE PERSONALIZACIÓN ==================== */
+    .customizer-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 4, 10, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .customizer-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .customizer-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.5);
+    }
+
+    .customizer-card h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #1a1622;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #554d63;
+      margin-bottom: 5px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .field-group input,
+    .field-group textarea {
+      width: 100%;
+      border: 1px solid #d9d2e3;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: #1e1a26;
+      background: #faf9fc;
+    }
+
+    .field-group input:focus,
+    .field-group textarea:focus {
+      outline: none;
+      border-color: var(--accent-rose);
+      background: #ffffff;
+    }
+
+    .field-group textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .customizer-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-secondary {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #d7d0e2;
+      background: #f5f3f8;
+      color: #3a3347;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-rose);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Botón de ajustes / personalización -->
+  <button id="settingsBtn" class="settings-btn" title="Personalizar mensaje y fecha" aria-label="Personalizar">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+
+  <!-- ==================== VISTA 1: CANDADO ==================== -->
+  <section id="lockScreen" class="screen active">
+    <h1 id="lockTitle" class="lock-title">Siempre elijo amarte</h1>
+
+    <div id="padlockWrapper" class="padlock-wrapper">
+      <div class="shackle"></div>
+      <div class="lock-body">
+        <div class="keyhole-dot"></div>
+        <div class="dials-container">
+          <!-- Dial 1 -->
+          <div class="dial" data-dial="0">
+            <button class="dial-btn up" aria-label="Subir primer número">▲</button>
+            <div class="dial-value" id="dialVal0">00</div>
+            <button class="dial-btn down" aria-label="Bajar primer número">▼</button>
+          </div>
+          <!-- Dial 2 -->
+          <div class="dial" data-dial="1">
+            <button class="dial-btn up" aria-label="Subir segundo número">▲</button>
+            <div class="dial-value" id="dialVal1">00</div>
+            <button class="dial-btn down" aria-label="Bajar segundo número">▼</button>
+          </div>
+          <!-- Dial 3 -->
+          <div class="dial" data-dial="2">
+            <button class="dial-btn up" aria-label="Subir tercer número">▲</button>
+            <div class="dial-value" id="dialVal2">00</div>
+            <button class="dial-btn down" aria-label="Bajar tercer número">▼</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="lockStatus" class="lock-status">Ingresa la fecha especial</div>
+    <button id="hintBtn" class="hint-link" type="button">Pista</button>
+  </section>
+
+  <!-- ==================== VISTA 2: CORAZÓN DE PARTÍCULAS ==================== -->
+  <section id="heartScreen" class="screen">
+    <canvas id="heartCanvas"></canvas>
+    <button id="openLetterBtn" class="letter-trigger-btn" type="button">Ver carta</button>
+  </section>
+
+  <!-- ==================== VISTA 3: MODAL DE CARTA ==================== -->
+  <div id="letterOverlay" class="letter-overlay" role="dialog" aria-modal="true" aria-labelledby="letterHeading">
+    <div class="letter-card">
+      <button id="closeLetterX" class="close-letter-btn" aria-label="Cerrar carta">✕</button>
+      <h2 id="letterHeading" class="letter-heading">Para ti</h2>
+
+      <div class="penguins-box">
+        <svg class="penguins-svg" viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Corazón flotante central -->
+          <path class="floating-heart" d="M100 34 C100 26, 89 22, 84 29 C79 22, 68 26, 68 34 C68 44, 84 52, 84 52 C84 52, 100 44, 100 34 Z" transform="translate(16,-6)" fill="#ff4d79"/>
+
+          <!-- Pingüino izquierdo -->
+          <ellipse cx="76" cy="96" rx="28" ry="36" fill="#23202c"/>
+          <ellipse cx="79" cy="100" rx="18" ry="26" fill="#ffffff"/>
+          <!-- Ala izquierda -->
+          <path d="M50 84 C36 92, 38 110, 52 110 Z" fill="#23202c"/>
+          <!-- Ojos izquierdo -->
+          <circle cx="69" cy="76" r="3.2" fill="#ffffff"/>
+          <circle cx="85" cy="76" r="3.2" fill="#ffffff"/>
+          <circle cx="69.6" cy="76" r="1.5" fill="#14111a"/>
+          <circle cx="85.6" cy="76" r="1.5" fill="#14111a"/>
+          <!-- Pico izquierdo -->
+          <polygon points="74,81 82,81 78,88" fill="#f59e0b"/>
+          <!-- Patitas izquierdas -->
+          <ellipse cx="67" cy="132" rx="9" ry="4.5" fill="#f59e0b"/>
+          <ellipse cx="85" cy="132" rx="9" ry="4.5" fill="#f59e0b"/>
+
+          <!-- Pingüino derecho abrazando -->
+          <ellipse cx="124" cy="96" rx="28" ry="36" fill="#23202c"/>
+          <ellipse cx="121" cy="100" rx="18" ry="26" fill="#ffffff"/>
+          <!-- Ala derecha abrazando hacia el izquierdo -->
+          <path d="M104 92 C88 94, 86 108, 104 108 Z" fill="#23202c"/>
+          <!-- Ojos derecho -->
+          <circle cx="115" cy="76" r="3.2" fill="#ffffff"/>
+          <circle cx="131" cy="76" r="3.2" fill="#ffffff"/>
+          <circle cx="115.6" cy="76" r="1.5" fill="#14111a"/>
+          <circle cx="131.6" cy="76" r="1.5" fill="#14111a"/>
+          <!-- Pico derecho -->
+          <polygon points="118,81 126,81 122,88" fill="#f59e0b"/>
+          <!-- Patitas derechas -->
+          <ellipse cx="115" cy="132" rx="9" ry="4.5" fill="#f59e0b"/>
+          <ellipse cx="133" cy="132" rx="9" ry="4.5" fill="#f59e0b"/>
+        </svg>
+      </div>
+
+      <div id="letterBody" class="letter-body"></div>
+
+      <div class="letter-footer">
+        <button id="closeLetterBtn" class="close-pill-btn" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE PERSONALIZACIÓN ==================== -->
+  <div id="customizerOverlay" class="customizer-overlay" role="dialog" aria-modal="true" aria-label="Personalizar">
+    <div class="customizer-card">
+      <h3>Personalizar detalle</h3>
+
+      <div class="field-group">
+        <label>Combinación secreta (3 números de 2 dígitos)</label>
+        <div class="field-row">
+          <input type="number" id="cfgCode0" min="0" max="99" value="14" />
+          <input type="number" id="cfgCode1" min="0" max="99" value="2" />
+          <input type="number" id="cfgCode2" min="0" max="99" value="26" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="cfgLockTitle">Título en la pantalla del candado</label>
+        <input type="text" id="cfgLockTitle" value="Siempre elijo amarte" />
+      </div>
+
+      <div class="field-group">
+        <label for="cfgHeartText">Texto dentro del corazón de partículas</label>
+        <input type="text" id="cfgHeartText" value="I LOVE YOU" />
+      </div>
+
+      <div class="field-group">
+        <label for="cfgLetterTitle">Título de la carta</label>
+        <input type="text" id="cfgLetterTitle" value="Para ti" />
+      </div>
+
+      <div class="field-group">
+        <label for="cfgLetterBody">Mensaje de la carta</label>
+        <textarea id="cfgLetterBody"></textarea>
+      </div>
+
+      <div class="customizer-actions">
+        <button id="resetConfigBtn" class="btn-secondary" type="button">Restaurar</button>
+        <div style="display:flex; gap:8px;">
+          <button id="cancelConfigBtn" class="btn-secondary" type="button">Cancelar</button>
+          <button id="saveConfigBtn" class="btn-primary" type="button">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CONFIG = {
+      code: [14, 2, 26],
+      lockTitle: "Siempre elijo amarte",
+      heartText: "I LOVE YOU",
+      letterTitle: "Para ti",
+      letterBody:
+        "No importa cuántos días pasen ni lo que venga después, siempre te elegiría a ti.\n\n" +
+        "Gracias por cada momento compartido, por tus risas, por tu forma de hacer que todo se sienta más bonito y por ser mi lugar favorito.\n\n" +
+        "Te quiero muchísimo, hoy y siempre."
+    };
+
+    let config = loadConfig();
+    let currentDialValues = [0, 0, 0];
+    let isUnlocked = false;
+    let heartAnimationId = null;
+    let typewriterTimer = null;
+
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem("detalle_romantico_cfg_v1");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            code: Array.isArray(parsed.code) && parsed.code.length === 3
+              ? parsed.code.map(n => clampNum(n, 0, 99))
+              : [...DEFAULT_CONFIG.code],
+            lockTitle: parsed.lockTitle || DEFAULT_CONFIG.lockTitle,
+            heartText: parsed.heartText || DEFAULT_CONFIG.heartText,
+            letterTitle: parsed.letterTitle || DEFAULT_CONFIG.letterTitle,
+            letterBody: parsed.letterBody || DEFAULT_CONFIG.letterBody
+          };
+        }
+      } catch (e) {}
+      return { ...DEFAULT_CONFIG, code: [...DEFAULT_CONFIG.code] };
+    }
+
+    function saveConfigToStorage() {
+      try {
+        localStorage.setItem("detalle_romantico_cfg_v1", JSON.stringify(config));
+      } catch (e) {}
+    }
+
+    function clampNum(val, min, max) {
+      const n = parseInt(val, 10);
+      if (Number.isNaN(n)) return min;
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function pad2(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    // ==================== LÓGICA DEL CANDADO ====================
+    const lockScreen = document.getElementById("lockScreen");
+    const heartScreen = document.getElementById("heartScreen");
+    const padlockWrapper = document.getElementById("padlockWrapper");
+    const lockTitleEl = document.getElementById("lockTitle");
+    const lockStatusEl = document.getElementById("lockStatus");
+    const hintBtn = document.getElementById("hintBtn");
+    const settingsBtn = document.getElementById("settingsBtn");
+
+    function applyConfigToUI() {
+      lockTitleEl.textContent = config.lockTitle;
+      document.getElementById("letterHeading").textContent = config.letterTitle;
+      document.title = config.lockTitle;
+    }
+
+    function renderDials() {
+      currentDialValues.forEach((val, idx) => {
+        document.getElementById(`dialVal${idx}`).textContent = pad2(val);
+      });
+    }
+
+    function stepDial(index, delta) {
+      if (isUnlocked) return;
+      currentDialValues[index] = (currentDialValues[index] + delta + 100) % 100;
+      renderDials();
+      checkCombination();
+    }
+
+    function checkCombination() {
+      if (isUnlocked) return;
+      const matches = currentDialValues.every((val, i) => val === config.code[i]);
+      if (matches) {
+        isUnlocked = true;
+        padlockWrapper.classList.add("unlocked");
+        lockStatusEl.textContent = "❤️ ¡Eres mi llave!";
+        lockStatusEl.classList.add("unlocked-msg");
+        hintBtn.style.opacity = "0";
+        hintBtn.style.pointerEvents = "none";
+
+        setTimeout(() => {
+          lockScreen.classList.add("unlocking");
+          setTimeout(() => {
+            lockScreen.classList.remove("active");
+            heartScreen.classList.add("active");
+            settingsBtn.classList.add("dark-mode-icon");
+            startHeartCanvas();
+          }, 620);
+        }, 750);
+      } else {
+        lockStatusEl.classList.remove("unlocked-msg");
+        lockStatusEl.textContent = "Ingresa la fecha especial";
+      }
+    }
+
+    document.querySelectorAll(".dial").forEach((dialEl) => {
+      const idx = parseInt(dialEl.dataset.dial, 10);
+      const upBtn = dialEl.querySelector(".up");
+      const downBtn = dialEl.querySelector(".down");
+      const valEl = dialEl.querySelector(".dial-value");
+
+      upBtn.addEventListener("click", () => stepDial(idx, 1));
+      downBtn.addEventListener("click", () => stepDial(idx, -1));
+
+      // Scroll con rueda del ratón
+      dialEl.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        stepDial(idx, e.deltaY < 0 ? 1 : -1);
+      }, { passive: false });
+
+      // Arrastre vertical táctil / ratón
+      let startY = null;
+      let accumulated = 0;
+
+      const onPointerDown = (e) => {
+        if (isUnlocked) return;
+        startY = e.clientY ?? (e.touches && e.touches[0].clientY);
+        accumulated = 0;
+      };
+
+      const onPointerMove = (e) => {
+        if (startY === null || isUnlocked) return;
+        const y = e.clientY ?? (e.touches && e.touches[0].clientY);
+        if (typeof y !== "number") return;
+        const diff = startY - y;
+        const stepThreshold = 14;
+        const steps = Math.trunc((diff - accumulated) / stepThreshold);
+        if (steps !== 0) {
+          stepDial(idx, steps);
+          accumulated += steps * stepThreshold;
+        }
+      };
+
+      const onPointerUp = () => {
+        startY = null;
+        accumulated = 0;
+      };
+
+      valEl.addEventListener("pointerdown", onPointerDown);
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+    });
+
+    hintBtn.addEventListener("click", () => {
+      const hintStr = config.code.map(pad2).join(" - ");
+      lockStatusEl.textContent = `Pista: ${hintStr}`;
+      padlockWrapper.classList.remove("shake");
+      void padlockWrapper.offsetWidth;
+      padlockWrapper.classList.add("shake");
+    });
+
+    // ==================== CANVAS CORAZÓN DE PARTÍCULAS ====================
+    const canvas = document.getElementById("heartCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function heartFormula(t) {
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(
+        13 * Math.cos(t) -
+        5 * Math.cos(2 * t) -
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t)
+      );
+      return { x, y };
+    }
+
+    function startHeartCanvas() {
+      if (heartAnimationId) cancelAnimationFrame(heartAnimationId);
+
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      const handleResize = () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      };
+      window.addEventListener("resize", handleResize);
+
+      const particleCount = width < 520 ? 520 : 880;
+      const particles = [];
+
+      for (let i = 0; i < particleCount; i++) {
+        const t = Math.random() * Math.PI * 2;
+        // Distribución concentrada cerca del contorno pero con relleno suave
+        const rSpread = Math.pow(Math.random(), 0.42);
+        const pt = heartFormula(t);
+        particles.push({
+          hx: pt.x * rSpread,
+          hy: pt.y * rSpread,
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: 0,
+          vy: 0,
+          size: 1.2 + Math.random() * 2.2,
+          alpha: 0.35 + Math.random() * 0.65,
+          phase: Math.random() * Math.PI * 2,
+          hueShift: Math.random() * 24 - 12
+        });
+      }
+
+      const ambientStars = Array.from({ length: 75 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 0.6 + Math.random() * 1.4,
+        a: 0.15 + Math.random() * 0.55,
+        speed: 0.008 + Math.random() * 0.02
+      }));
+
+      let time = 0;
+
+      function render() {
+        time += 0.025;
+        ctx.fillStyle = "rgba(6, 4, 10, 0.24)";
+        ctx.fillRect(0, 0, width, height);
+
+        // Estrellas sutiles de fondo
+        for (const s of ambientStars) {
+          s.a += Math.sin(time * 2 + s.x) * 0.004;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 210, 230, ${Math.max(0.05, Math.min(0.7, s.a))})`;
+          ctx.fill();
+        }
+
+        const beat = 1 + Math.sin(time * 2.4) * 0.045 + Math.sin(time * 4.8) * 0.015;
+        const baseScale = Math.min(width, height) / 39;
+        const scale = baseScale * beat;
+        const cx = width / 2;
+        const cy = height / 2 - 14;
+
+        // Resplandor central suave
+        const glowRadius = scale * 15;
+        const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, glowRadius);
+        grad.addColorStop(0, "rgba(255, 45, 110, 0.24)");
+        grad.addColorStop(0.6, "rgba(210, 25, 90, 0.07)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Partículas del corazón
+        for (const p of particles) {
+          const jitterX = Math.cos(time * 1.6 + p.phase) * 0.35;
+          const jitterY = Math.sin(time * 1.8 + p.phase) * 0.35;
+          const targetX = cx + p.hx * scale + jitterX;
+          const targetY = cy + p.hy * scale + jitterY;
+
+          p.vx = (p.vx + (targetX - p.x) * 0.045) * 0.84;
+          p.vy = (p.vy + (targetY - p.y) * 0.045) * 0.84;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          const twinkle = 0.65 + 0.35 * Math.sin(time * 3 + p.phase);
+          const hue = 342 + p.hueShift;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${hue}, 95%, 64%, ${p.alpha * twinkle})`;
+          ctx.fill();
+        }
+
+        // Texto central iluminado ("I LOVE YOU")
+        const fontSize = Math.max(18, Math.min(34, scale * 2.15));
+        ctx.save();
+        ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = "rgba(255, 70, 130, 0.95)";
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = "#fff5f8";
+        ctx.fillText(config.heartText, cx, cy - 2);
+        ctx.restore();
+
+        heartAnimationId = requestAnimationFrame(render);
+      }
+
+      render();
+    }
+
+    // ==================== MODAL DE CARTA CON MÁQUINA DE ESCRIBIR ====================
+    const openLetterBtn = document.getElementById("openLetterBtn");
+    const letterOverlay = document.getElementById("letterOverlay");
+    const letterBodyEl = document.getElementById("letterBody");
+    const closeLetterX = document.getElementById("closeLetterX");
+    const closeLetterBtn = document.getElementById("closeLetterBtn");
+
+    function startTypewriter(text) {
+      if (typewriterTimer) clearInterval(typewriterTimer);
+      letterBodyEl.innerHTML = '<span class="type-cursor"></span>';
+
+      let i = 0;
+      typewriterTimer = setInterval(() => {
+        if (i < text.length) {
+          const currentText = text.slice(0, i + 1)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+          letterBodyEl.innerHTML = `${currentText}<span class="type-cursor"></span>`;
+          letterBodyEl.scrollTop = letterBodyEl.scrollHeight;
+          i++;
+        } else {
+          clearInterval(typewriterTimer);
+          const safeFinal = text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+          letterBodyEl.innerHTML = safeFinal;
+        }
+      }, 28);
+    }
+
+    function openLetterModal() {
+      document.getElementById("letterHeading").textContent = config.letterTitle;
+      letterOverlay.classList.add("open");
+      startTypewriter(config.letterBody);
+    }
+
+    function closeLetterModal() {
+      if (typewriterTimer) clearInterval(typewriterTimer);
+      letterOverlay.classList.remove("open");
+    }
+
+    openLetterBtn.addEventListener("click", openLetterModal);
+    closeLetterX.addEventListener("click", closeLetterModal);
+    closeLetterBtn.addEventListener("click", closeLetterModal);
+    letterOverlay.addEventListener("click", (e) => {
+      if (e.target === letterOverlay) closeLetterModal();
+    });
+
+    // ==================== MODAL DE PERSONALIZACIÓN ====================
+    const customizerOverlay = document.getElementById("customizerOverlay");
+    const cfgCode0 = document.getElementById("cfgCode0");
+    const cfgCode1 = document.getElementById("cfgCode1");
+    const cfgCode2 = document.getElementById("cfgCode2");
+    const cfgLockTitle = document.getElementById("cfgLockTitle");
+    const cfgHeartText = document.getElementById("cfgHeartText");
+    const cfgLetterTitle = document.getElementById("cfgLetterTitle");
+    const cfgLetterBody = document.getElementById("cfgLetterBody");
+
+    function openCustomizer() {
+      cfgCode0.value = config.code[0];
+      cfgCode1.value = config.code[1];
+      cfgCode2.value = config.code[2];
+      cfgLockTitle.value = config.lockTitle;
+      cfgHeartText.value = config.heartText;
+      cfgLetterTitle.value = config.letterTitle;
+      cfgLetterBody.value = config.letterBody;
+      customizerOverlay.classList.add("open");
+    }
+
+    function closeCustomizer() {
+      customizerOverlay.classList.remove("open");
+    }
+
+    settingsBtn.addEventListener("click", openCustomizer);
+    document.getElementById("cancelConfigBtn").addEventListener("click", closeCustomizer);
+
+    document.getElementById("resetConfigBtn").addEventListener("click", () => {
+      cfgCode0.value = DEFAULT_CONFIG.code[0];
+      cfgCode1.value = DEFAULT_CONFIG.code[1];
+      cfgCode2.value = DEFAULT_CONFIG.code[2];
+      cfgLockTitle.value = DEFAULT_CONFIG.lockTitle;
+      cfgHeartText.value = DEFAULT_CONFIG.heartText;
+      cfgLetterTitle.value = DEFAULT_CONFIG.letterTitle;
+      cfgLetterBody.value = DEFAULT_CONFIG.letterBody;
+    });
+
+    document.getElementById("saveConfigBtn").addEventListener("click", () => {
+      config = {
+        code: [
+          clampNum(cfgCode0.value, 0, 99),
+          clampNum(cfgCode1.value, 0, 99),
+          clampNum(cfgCode2.value, 0, 99)
+        ],
+        lockTitle: cfgLockTitle.value.trim() || DEFAULT_CONFIG.lockTitle,
+        heartText: cfgHeartText.value.trim() || DEFAULT_CONFIG.heartText,
+        letterTitle: cfgLetterTitle.value.trim() || DEFAULT_CONFIG.letterTitle,
+        letterBody: cfgLetterBody.value.trim() || DEFAULT_CONFIG.letterBody
+      };
+      saveConfigToStorage();
+      applyConfigToUI();
+      closeCustomizer();
+      if (!isUnlocked) {
+        checkCombination();
+      }
+    });
+
+    customizerOverlay.addEventListener("click", (e) => {
+      if (e.target === customizerOverlay) closeCustomizer();
+    });
+
+    // Inicialización
+    applyConfigToUI();
+    renderDials();
+  </script>
+</body>
+</html>
